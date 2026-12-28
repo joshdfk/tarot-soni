@@ -1,3 +1,5 @@
+// Sube este número cuando cambien imágenes o voces, para que los teléfonos descarguen las nuevas
+export const VER = '?v=3';
 // Qué versión de cada mueble corresponde a cada ambiente (moderna, rústica, antigua, oriental o barroca)
 export const FAM = { cafe: 'mod', hotel: 'mod', museo: 'mod', antartida: 'mod', teatro: 'bar', granja: 'rus', oeste: 'rus', piratas: 'rus', medieval: 'rus', sabana: 'rus', circo: 'rus', egipto: 'ant', roma: 'ant', prehistoria: 'ant', kioto: 'ori', zoco: 'ori', venecia: 'bar', mexico: 'bar' };
 const V = { silla: 5, sillon: 'mod bar', sofa: 'mod bar ori', banco: 'mod rus ant', cojin: 5, taburete: 'mod rus bar', mesa: 5, estanteria: 'mod ori', mostrador: 'mod bar', fogon: 'mod rus', planta: 'mod ant', flores: 'mod bar', vasija: 'ant ori', columna: 'mod ant', farolillo: 'mod ori', lampara: 'mod bar', puesto: 'rus ori', candelabro: 'rus bar', arbol: 'mod ori', roca: 'rus mod', altar: 'ant bar', vitrina: 'mod bar', alfombra: 'mod', tienda: 'rus ant', estera: 'ant ori', cama: 'mod bar', biombo: 'ori bar' };

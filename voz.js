@@ -1,3 +1,4 @@
+import { VER } from './variantes.js';
 // TRIFOLIO · sonido: voces grabadas por caso, música y efectos sintetizados
 let ctx = null, sal, gVoz, gMus, gFx, fuente = null, turno = 0, mus = null, musId = '', aj = { voz: 1, test: 1, mus: 1, fx: 1 };
 const bufs = new Map();
@@ -10,7 +11,7 @@ export function despierta() {
 }
 document.addEventListener('visibilitychange', () => { if (!ctx) return; if (document.hidden) { calla(); ctx.suspend().catch(() => { }) } else ctx.resume().catch(() => { }) });
 const baja = async u => { const r = await fetch(u); if (!r.ok) throw r.status; const b = await r.arrayBuffer(); const o = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000); return await new Promise((ok, no) => { const p = o.decodeAudioData(b, ok, no); if (p && p.then) p.then(ok, no) }) };
-export function carga(id) { if (!bufs.has(id)) { const p = baja(`voz/${id}.mp3`); p.catch(() => bufs.delete(id)); bufs.set(id, p); while (bufs.size > 4) bufs.delete(bufs.keys().next().value) } return bufs.get(id) }
+export function carga(id) { if (!bufs.has(id)) { const p = baja(`voz/${id}.mp3${VER}`); p.catch(() => bufs.delete(id)); bufs.set(id, p); while (bufs.size > 4) bufs.delete(bufs.keys().next().value) } return bufs.get(id) }
 let tiempos = null; export const conTiempos = t => tiempos = t;
 export function calla() { turno++; if (fuente) { try { fuente.onended = null; fuente.stop() } catch { } fuente = null } try { window.speechSynthesis && speechSynthesis.cancel() } catch { } if (ctx && aj.mus) gMus.gain.setTargetAtTime(.3, ctx.currentTime, .5); if (alCallar) { const f = alCallar; alCallar = null; f(false) } }
 let alCallar = null; const espera = ms => new Promise(r => setTimeout(r, ms));
@@ -26,7 +27,7 @@ export async function di(id, i, texto, tipo = 'voz') {
   });
 }
 export const dura = (id, i) => tiempos && tiempos[id] ? tiempos[id][2 * i + 1] / 100 : 0;
-export async function musica(id) { if (musId == id) return; musId = id; if (!ctx) return; const v = mus; if (v) { v.g.gain.setTargetAtTime(0, ctx.currentTime, .8); setTimeout(() => { try { v.s.stop() } catch { } }, 3500) } mus = null; if (!id) return; try { const r = await fetch(`musica/${id}.mp3`), b = await ctx.decodeAudioData(await r.arrayBuffer()); if (musId != id) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = .05; s.loopEnd = b.duration - .05; g.gain.value = 0; g.gain.setTargetAtTime(1, ctx.currentTime, 1.4); s.connect(g); g.connect(gMus); s.start(); mus = { s, g } } catch { } }
+export async function musica(id) { if (musId == id) return; musId = id; if (!ctx) return; const v = mus; if (v) { v.g.gain.setTargetAtTime(0, ctx.currentTime, .8); setTimeout(() => { try { v.s.stop() } catch { } }, 3500) } mus = null; if (!id) return; try { const r = await fetch(`musica/${id}.mp3${VER}`), b = await ctx.decodeAudioData(await r.arrayBuffer()); if (musId != id) return; const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = true; s.loopStart = .05; s.loopEnd = b.duration - .05; g.gain.value = 0; g.gain.setTargetAtTime(1, ctx.currentTime, 1.4); s.connect(g); g.connect(gMus); s.start(); mus = { s, g } } catch { } }
 // efectos breves
 const env = (g, t, a, d) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + .004); g.gain.exponentialRampToValueAtTime(.0008, t + d) };
 const tono = (f, a, d, tp = 'sine', f2 = 0, q = 0) => { const t = ctx.currentTime + q, o = ctx.createOscillator(), g = ctx.createGain(); o.type = tp; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d * .7); env(g, t, a, d); o.connect(g); g.connect(gFx); o.start(t); o.stop(t + d + .05) };

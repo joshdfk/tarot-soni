@@ -1,5 +1,5 @@
 // Guarda en el teléfono lo que ya se ha descargado, para que abra al instante y funcione sin conexión
-const C = 'trifolio-1', FIJO = /\/(img|fuentes|musica|voz)\//;
+const C = 'trifolio-3', FIJO = /\/(img|fuentes|musica|voz)\//;
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x != C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

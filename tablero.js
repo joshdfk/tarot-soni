@@ -1,6 +1,6 @@
 // TRIFOLIO · monta cada folio una sola vez en un lienzo a la resolución del teléfono (luego no se vuelve a pintar)
-import { AMB, OBJ } from './datos.js'; import { variante } from './variantes.js';
-export const RUTA = { o: 'img/o/', s: 'img/s/', m: 'img/m/', x: '.webp' };
+import { AMB, OBJ } from './datos.js'; import { variante, VER } from './variantes.js';
+export const RUTA = { o: 'img/o/', s: 'img/s/', m: 'img/m/', x: '.webp' + VER };
 const cache = new Map();
 export function imagen(u) { // carga y descodifica fuera del hilo principal
   if (cache.has(u)) { const p = cache.get(u); cache.delete(u); cache.set(u, p); return p }
