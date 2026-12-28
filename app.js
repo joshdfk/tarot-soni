@@ -16,7 +16,7 @@ const img = { c: (a, i) => `img/c/${a}${i}.webp${VER}`, e: (a, l) => `img/e/${a}
 const VIEJO = new Set(['prehistoria', 'egipto', 'roma', 'kioto', 'medieval']), arma = (h, a) => img.p('a_' + (h[6] == 'v' && VIEJO.has(a) ? 'w' : h[6])), botin = h => img.p('b_' + h[4]);
 const hechosCap = (d, c) => [...Array(9).keys()].filter(i => E.hechos[`${d}.${c}.${i + 1}`]).length;
 // ---------- avisos y capas ----------
-let ta = 0; const avisa = (t, ms = 2300) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('ar', !!(P && P.r && (P.fase != 'acusa' || !uno()))); a.classList.add('v'); clearTimeout(ta); ta = setTimeout(() => a.classList.remove('v'), ms) };
+let ta = 0; const avisa = (t, ms = 2300) => { const a = $('#aviso'); a.textContent = t; a.classList.toggle('ar', !!(P && P.r && (P.fase != 'acusa' || !uno()))); a.classList.add('v'); clearTimeout(ta); ta = setTimeout(sinAviso, ms) }, sinAviso = () => $('#aviso').classList.remove('v');
 const vibra = n => { if (E.aj.fx) try { navigator.vibrate && navigator.vibrate(n) } catch { } };
 function capa(html, cl = 'capa') { const d = document.createElement('div'); d.className = cl; d.innerHTML = html; capas.append(d); d.cierra = () => { d.remove() }; return d }
 const limpiaCapas = () => { capas.innerHTML = ''; S.calla() };
@@ -117,7 +117,7 @@ function refresca() {
   const b = $('[data-m=ok]', P.r); b.classList.toggle('fin', lleno); $('span', b).textContent = lleno ? 'Resolver' : 'Corregir'; $('[data-m=des]', P.r).disabled = !P.un.length; $('[data-m=lap]', P.r).setAttribute('aria-pressed', P.lapiz);
 }
 const foto = () => { P.un.push(JSON.stringify([P.pos, [...P.x], [...P.lap].map(([a, b]) => [a, [...b]]), P.des])); if (P.un.length > 80) P.un.shift() };
-function elige(t, suena) { P.an = t >= 0 && P.sel != t ? P.sel : -1; P.sel = t; cierraPista(); if (t >= 0) { S.fx('toca'); if (P.pos[t] >= 0) verFolio(P.m.pag[P.pos[t]]); if (suena && E.aj.test) habla(t) } else S.calla(); refresca(); if (t >= 0) muestra(P.fila[t]) }
+function elige(t, suena) { P.an = t >= 0 && P.sel != t ? P.sel : -1; P.sel = t; sinAviso(); cierraPista(); if (t >= 0) { S.fx('toca'); if (P.pos[t] >= 0) verFolio(P.m.pag[P.pos[t]]); if (suena && E.aj.test) habla(t) } else S.calla(); refresca(); if (t >= 0) muestra(P.fila[t]) }
 const muestra = e => { const a = e.getBoundingClientRect(), b = e.parentNode.getBoundingClientRect(), lejos = a.top > b.bottom + 90 || a.bottom < b.top - 90 || a.left > b.right + 90 || a.right < b.left - 90; e.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: lejos ? 'auto' : 'smooth' }) }; // de cerca se desliza; de lejos salta, para no hacer esperar
 async function habla(t) { const f = P.fila[t], yo = P; $$('.hab', P.r).forEach(e => e.classList.remove('hab')); const s = $('.son', f); s.classList.add('hab'); await S.di(P.id, 1 + t, P.tx[t]); if (P == yo) s.classList.remove('hab') }
 const niega = (x, l = []) => { S.fx('no'); vibra(20); avisa(x, 3400); l.forEach(u => { try { P.fic[u].animate([{ translate: '0' }, { translate: '-5px' }, { translate: '5px' }, { translate: '-3px' }, { translate: '0' }], 300) } catch { } }); return false };
@@ -145,7 +145,7 @@ function toca(q, largo) { // tocar una ficha la elige; tocarla otra vez la quita
 function gesto(M) { // tocar, mantener pulsado, arrastrar una ficha o deslizar de folio
   let g = null; M.style.touchAction = 'none'; M.addEventListener('touchstart', e => { if (e.cancelable && !e.target.closest('.rot')) e.preventDefault() }, { passive: false }); // sin esto, Chrome se traga el toque que sigue a un arrastre rápido
   const bajo = e => { const c = document.elementsFromPoint(e.clientX, e.clientY).find(c => c.classList && c.classList.contains('cel')); return c ? +c.dataset.c : -1 };
-  const alza = () => { g.al = 1; g.an = P.sel; P.sel = g.t; P.an = -1; cierraPista(); refresca(); P.fic[g.t].classList.add('lev') }, baja = k => { P.cel.forEach(c => c.classList.remove('sobre')); if (k.al && P.fic[k.t]) { P.fic[k.t].classList.remove('lev'); pinTa(k.t) } };
+  const alza = () => { g.al = 1; g.an = P.sel; P.sel = g.t; P.an = -1; sinAviso(); cierraPista(); refresca(); P.fic[g.t].classList.add('lev') }, baja = k => { P.cel.forEach(c => c.classList.remove('sobre')); if (k.al && P.fic[k.t]) { P.fic[k.t].classList.remove('lev'); pinTa(k.t) } };
   M.addEventListener('pointerdown', e => { if (!P || e.button || !e.isPrimary || e.target.closest('.rot')) return; if (g) { clearTimeout(g.lp); baja(g) } const q = bajo(e), t = q >= 0 ? P.pos.indexOf(q) : -1; g = { x: e.clientX, y: e.clientY, q, t, an: -1, id: e.pointerId, lp: setTimeout(() => { if (!g || g.mv || !P) return; if (g.t >= 0) { if (!P.fase) { alza(); vibra(12) } } else if (q >= 0) { g.hecho = 1; toca(q, true) } }, t >= 0 ? 260 : 430) }; try { M.setPointerCapture(e.pointerId) } catch { } });
   M.addEventListener('pointermove', e => { if (!g || !P || g.hecho || e.pointerId != g.id) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; if (!g.mv && Math.hypot(dx, dy) > 11) { g.mv = 1; clearTimeout(g.lp); if (g.t >= 0 && !P.fase && !g.al) alza() } if (g.mv && g.al) { const f = P.fic[g.t], q = P.pos[g.t]; if (!f) return; f.style.transform = `translate(calc(var(--c)*${P.m.col[q]} + ${dx}px),calc(var(--c)*${P.m.fil[q]} + ${dy}px))`; const o = bajo(e); if (o != g.o) { if (g.o >= 0) P.cel[g.o].classList.remove('sobre'); if (o >= 0) P.cel[o].classList.add('sobre'); g.o = o } } });
   const fin = e => {
@@ -160,11 +160,11 @@ function gesto(M) { // tocar, mantener pulsado, arrastrar una ficha o deslizar d
 // ---------- mandos ----------
 const FR = []; { let i = 0; for (const k in FRASES) FRASES[k].forEach(f => FR.push([k, i++, f.slice(2), f[0]])) } let quien = 'T'; const frase = k => { const l = FR.filter(f => f[0] == k), f = l[Math.random() * l.length | 0]; quien = f[3]; S.di('comun', f[1], f[2]); return f[2] };
 function manda(e) {
-  const b = e.target.closest('[data-m]'); if (!b || !P || P.fase) return; const k = b.dataset.m; if (k == 'des') { const u = P.un.pop(); if (!u) return; const [p, x, l, d] = JSON.parse(u); P.pos = p; P.x = new Set(x); P.lap = new Map(l.map(([a, b]) => [a, new Set(b)])); P.des = d; P.sel = P.an = -1; for (let t = 0; t < P.T; t++) pinTa(t); S.fx('quita'); cierraPista(); refresca(); apunta() }
+  const b = e.target.closest('[data-m]'); if (!b || !P || P.fase) return; const k = b.dataset.m; if (k == 'des') { const u = P.un.pop(); if (!u) return; const [p, x, l, d] = JSON.parse(u); P.pos = p; P.x = new Set(x); P.lap = new Map(l.map(([a, b]) => [a, new Set(b)])); P.des = d; P.sel = P.an = -1; sinAviso(); for (let t = 0; t < P.T; t++) pinTa(t); S.fx('quita'); cierraPista(); refresca(); apunta() }
   else if (k == 'lap') { P.lapiz = !P.lapiz; S.fx('toca'); refresca(); if (P.lapiz && !E.visto.lap) { E.visto.lap = 1; avisa('Con un sospechoso elegido anotas su inicial. Sin nadie elegido, marcas la casilla con una cruz.', 4200) } } else if (k == 'pista') { S.fx('hoja'); indicio(0) } else if (k == 'ok') corrige();
 }
 function corrige() {
-  cierraPista(); $('#aviso').classList.remove('v'); const pu = P.pos.map((q, t) => q >= 0 ? t : -1).filter(t => t >= 0); if (!pu.length) { avisa('Coloca primero a alguien. Elige un sospechoso y toca una casilla.'); return }
+  cierraPista(); sinAviso(); const pu = P.pos.map((q, t) => q >= 0 ? t : -1).filter(t => t >= 0); if (!pu.length) { avisa('Coloca primero a alguien. Elige un sospechoso y toca una casilla.'); return }
   const mal = pu.filter(t => P.pos[t] != P.s[t]); P.err += mal.filter(t => !mala(t)).length; pu.forEach(t => (mal.includes(t) ? P.no : P.si).add(clv(t))); P.sel = P.an = -1; refresca(); apunta();
   if (mal.length) {
     S.fx('no'); vibra([30, 40, 30]); if (!mal.some(t => P.m.pag[P.pos[t]] == P.act)) verFolio(P.m.pag[P.pos[mal[0]]]); const x = frase('mal'), uno = mal.length == 1;
